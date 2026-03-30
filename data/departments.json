@@ -1,0 +1,12 @@
+[
+  { "code": "NEURO", "name": "神经内科" },
+  { "code": "CARDIO", "name": "心血管内科" },
+  { "code": "GI", "name": "消化内科" },
+  { "code": "RESPIRO", "name": "呼吸内科" },
+  { "code": "ORTHO", "name": "骨科" },
+  { "code": "SURG", "name": "普外科" },
+  { "code": "URO", "name": "泌尿外科" },
+  { "code": "GYN", "name": "妇产科" },
+  { "code": "PEDIA", "name": "儿科" },
+  { "code": "ICU", "name": "重症医学科" }
+]

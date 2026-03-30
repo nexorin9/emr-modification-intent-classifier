@@ -1,0 +1,37 @@
+{
+  "name": "emr-modification-intent-classifier",
+  "version": "1.0.0",
+  "description": "病历修改记录智能分析工具，读取EMR修改记录，提取文本差异，用LLM对每次修改做意图分类（善意补充/中性修正/可疑掩盖），生成科室/医生维度的修改意图分布报告，帮助质控科识别病历修改的可疑模式。",
+  "main": "dist/index.js",
+  "bin": {
+    "emr-classifier": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "start:mock": "node dist/index.js --mock",
+    "start:mock:generate": "node dist/index.js --mock --generate-data",
+    "cli": "node dist/index.js",
+    "cli:mock": "node dist/index.js --mock --input data/mock_emr_modifications.json",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@types/fs-extra": "^11.0.4",
+    "@types/handlebars": "^4.0.40",
+    "@types/node": "^25.5.0",
+    "diff": "^8.0.4",
+    "dotenv": "^17.3.1",
+    "fs-extra": "^11.3.4",
+    "handlebars": "^4.7.9",
+    "openai": "^6.33.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^6.0.2"
+  },
+  "devDependencies": {
+    "vitest": "^4.1.2"
+  }
+}

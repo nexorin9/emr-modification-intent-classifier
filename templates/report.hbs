@@ -1,0 +1,1205 @@
+{{! 病历修改意图分析报告模板 }}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>病历修改意图分析报告</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #f5f7fa;
+      color: #333;
+      line-height: 1.6;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* 头部样式 */
+    .header {
+      background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
+      color: white;
+      padding: 30px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 12px rgba(26, 115, 232, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -10%;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      margin-bottom: 8px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .header .subtitle {
+      opacity: 0.9;
+      font-size: 14px;
+    }
+
+    .header .generate-time {
+      margin-top: 12px;
+      font-size: 13px;
+      opacity: 0.8;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .header .generate-time::before {
+      content: '🕐';
+    }
+
+    /* 筛选器样式 */
+    .filters {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      align-items: center;
+      border-left: 4px solid #1a73e8;
+      transition: box-shadow 0.3s ease;
+    }
+
+    .filters:hover {
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-group label {
+      font-weight: 500;
+      color: #666;
+      font-size: 14px;
+    }
+
+    .filter-group select {
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+      min-width: 150px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: #fafafa;
+    }
+
+    .filter-group select:hover {
+      background: #f0f0f0;
+    }
+
+    .filter-group select:focus {
+      outline: none;
+      border-color: #1a73e8;
+      background: white;
+      box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.15);
+    }
+
+    .filter-actions {
+      margin-left: auto;
+      display: flex;
+      gap: 10px;
+    }
+
+    .filter-btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .filter-btn.apply {
+      background: #1a73e8;
+      color: white;
+    }
+
+    .filter-btn.apply:hover {
+      background: #1557b0;
+    }
+
+    .filter-btn.reset {
+      background: #f5f5f5;
+      color: #666;
+    }
+
+    .filter-btn.reset:hover {
+      background: #e0e0e0;
+    }
+
+    /* 摘要卡片样式 */
+    .summary-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .summary-card {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      text-align: center;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      border-top: 3px solid transparent;
+    }
+
+    .summary-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #1a73e8, #0d47a1);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .summary-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+
+    .summary-card:hover::before {
+      opacity: 1;
+    }
+
+    .summary-card .value {
+      font-size: 32px;
+      font-weight: 700;
+      color: #1a73e8;
+      margin-bottom: 4px;
+      transition: transform 0.3s ease;
+    }
+
+    .summary-card:hover .value {
+      transform: scale(1.05);
+    }
+
+    .summary-card .label {
+      color: #666;
+      font-size: 14px;
+    }
+
+    .summary-card.benign { border-top-color: #4caf50; }
+    .summary-card.benign .value { color: #4caf50; }
+    .summary-card.benign::before { background: linear-gradient(90deg, #4caf50, #2e7d32); }
+
+    .summary-card.neutral { border-top-color: #ff9800; }
+    .summary-card.neutral .value { color: #ff9800; }
+    .summary-card.neutral::before { background: linear-gradient(90deg, #ff9800, #e65100); }
+
+    .summary-card.suspicious { border-top-color: #f44336; }
+    .summary-card.suspicious .value { color: #f44336; }
+    .summary-card.suspicious::before { background: linear-gradient(90deg, #f44336, #c62828); }
+
+    /* 图表容器样式 */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 1024px) {
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chart-container {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .chart-container:hover {
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+    }
+
+    .chart-container.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .chart-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #1a73e8;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chart-title::before {
+      content: '';
+      display: inline-block;
+      width: 4px;
+      height: 18px;
+      background: linear-gradient(180deg, #1a73e8, #0d47a1);
+      border-radius: 2px;
+    }
+
+    .chart-wrapper {
+      width: 100%;
+      height: 300px;
+      position: relative;
+    }
+
+    .chart-wrapper.tall {
+      height: 400px;
+    }
+
+    /* Chart loading state */
+    .chart-loading {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #999;
+      font-size: 14px;
+      display: none;
+    }
+
+    .chart-wrapper.loading .chart-loading {
+      display: block;
+    }
+
+    /* 表格样式 */
+    .table-container {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      margin-bottom: 24px;
+      overflow-x: auto;
+      transition: box-shadow 0.3s ease;
+    }
+
+    .table-container:hover {
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .data-table th {
+      background: linear-gradient(180deg, #f8f9fa 0%, #f0f0f0 100%);
+      padding: 12px 16px;
+      text-align: left;
+      font-weight: 600;
+      color: #333;
+      border-bottom: 2px solid #e0e0e0;
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+    }
+
+    .data-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid #eee;
+      transition: background-color 0.2s ease;
+    }
+
+    .data-table tbody tr {
+      transition: all 0.2s ease;
+    }
+
+    .data-table tbody tr:hover {
+      background: linear-gradient(90deg, #f8f9fa 0%, #e8f4fc 100%);
+    }
+
+    .data-table .score {
+      font-weight: 700;
+      color: #f44336;
+      font-size: 15px;
+    }
+
+    .data-table .rank {
+      font-weight: 700;
+      color: #1a73e8;
+      font-size: 15px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .badge:hover {
+      transform: scale(1.05);
+    }
+
+    .badge.benign { background: linear-gradient(135deg, #e8f5e9, #c8e6c9); color: #2e7d32; }
+    .badge.neutral { background: linear-gradient(135deg, #fff3e0, #ffe0b2); color: #e65100; }
+    .badge.suspicious { background: linear-gradient(135deg, #ffebee, #ffcdd2); color: #c62828; }
+
+    /* 页脚样式 */
+    .footer {
+      text-align: center;
+      padding: 20px;
+      color: #999;
+      font-size: 12px;
+    }
+
+    /* 趋势指示器 */
+    .trend {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 16px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .trend:hover {
+      transform: scale(1.05);
+    }
+
+    .trend.up { background: linear-gradient(135deg, #ffebee, #ffcdd2); color: #c62828; }
+    .trend.down { background: linear-gradient(135deg, #e8f5e9, #c8e6c9); color: #2e7d32; }
+    .trend.stable { background: linear-gradient(135deg, #f5f5f5, #e0e0e0); color: #616161; }
+
+    /* 进度条 */
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: #e0e0e0;
+      border-radius: 3px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .progress-bar .fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .progress-bar .fill.benign { background: linear-gradient(90deg, #4caf50, #2e7d32); }
+    .progress-bar .fill.neutral { background: linear-gradient(90deg, #ff9800, #e65100); }
+    .progress-bar .fill.suspicious { background: linear-gradient(90deg, #f44336, #c62828); }
+
+    /* 打印友好样式 */
+    @media print {
+      body {
+        background: white;
+        padding: 0;
+        font-size: 12px;
+      }
+
+      .container {
+        max-width: 100%;
+      }
+
+      .header {
+        background: #1a73e8 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        padding: 20px;
+        border-radius: 0;
+        margin: 0 0 16px 0;
+      }
+
+      .header h1 {
+        font-size: 22px;
+      }
+
+      .filters {
+        display: none !important;
+      }
+
+      .summary-cards {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+
+      .summary-card {
+        box-shadow: none;
+        border: 1px solid #ddd;
+        padding: 12px;
+        break-inside: avoid;
+      }
+
+      .summary-card .value {
+        font-size: 24px;
+      }
+
+      .chart-container, .table-container {
+        box-shadow: none;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        border: 1px solid #ddd;
+        margin-bottom: 16px;
+      }
+
+      .chart-wrapper {
+        height: 250px;
+      }
+
+      .data-table {
+        font-size: 11px;
+      }
+
+      .data-table th, .data-table td {
+        padding: 8px 10px;
+      }
+
+      .badge {
+        border: 1px solid currentColor;
+        background: none !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .footer {
+        position: fixed;
+        bottom: 0;
+        width: 100%;
+      }
+
+      .trend {
+        border: 1px solid currentColor;
+        background: none !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      h2, h3 {
+        font-size: 14px;
+      }
+    }
+
+    @page {
+      margin: 1.5cm;
+      size: A4 landscape;
+    }
+
+    /* 无数据提示 */
+    .no-data {
+      text-align: center;
+      padding: 40px;
+      color: #999;
+    }
+
+    /* 案例详情卡片 */
+    .case-detail {
+      background: #fafafa;
+      border-left: 3px solid #1a73e8;
+      padding: 12px;
+      margin-top: 8px;
+      border-radius: 0 4px 4px 0;
+      font-size: 12px;
+    }
+
+    .case-detail .label {
+      color: #666;
+      font-weight: 500;
+    }
+
+    .case-detail .value {
+      color: #333;
+    }
+
+    /* 响应式优化 */
+    @media (max-width: 768px) {
+      .header h1 {
+        font-size: 22px;
+      }
+
+      .summary-card .value {
+        font-size: 26px;
+      }
+
+      .filters {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .filter-group {
+        width: 100%;
+      }
+
+      .filter-group select {
+        width: 100%;
+      }
+
+      .data-table {
+        font-size: 12px;
+      }
+
+      .data-table th, .data-table td {
+        padding: 8px;
+      }
+    }
+
+    /* 动画效果 */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .summary-card, .chart-container, .table-container {
+      animation: fadeIn 0.4s ease-out;
+    }
+
+    .summary-card:nth-child(1) { animation-delay: 0.05s; }
+    .summary-card:nth-child(2) { animation-delay: 0.1s; }
+    .summary-card:nth-child(3) { animation-delay: 0.15s; }
+    .summary-card:nth-child(4) { animation-delay: 0.2s; }
+
+    /* Tooltip 增强样式 */
+    .chart-tooltip {
+      background: rgba(0, 0, 0, 0.85) !important;
+      border-radius: 8px !important;
+      padding: 12px 16px !important;
+      font-size: 13px !important;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 报告头部 -->
+    <div class="header">
+      <h1>📋 病历修改意图分析报告</h1>
+      <div class="subtitle">EMR Modification Intent Analysis Report</div>
+      <div class="generate-time">生成时间：{{statistics.generatedAt}}</div>
+    </div>
+
+    <!-- 筛选器 -->
+    <div class="filters">
+      <div class="filter-group">
+        <label>📂 科室筛选：</label>
+        <select id="departmentFilter">
+          <option value="">全部科室</option>
+          {{#each statistics.departmentDistributions}}
+          <option value="{{departmentCode}}">{{departmentName}} ({{departmentCode}})</option>
+          {{/each}}
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>📅 时间范围：</label>
+        <select id="timeRangeFilter">
+          <option value="">全部时间</option>
+          <option value="7">最近7天</option>
+          <option value="30">最近30天</option>
+          <option value="90">最近90天</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>🏷️ 意图类型：</label>
+        <select id="intentFilter">
+          <option value="">全部类型</option>
+          <option value="BENIGN_ADDITION">善意补充</option>
+          <option value="NEUTRAL_CORRECTION">中性修正</option>
+          <option value="SUSPICIOUS_CONCEALMENT">可疑掩盖</option>
+          <option value="UNCLEAR">不明确</option>
+        </select>
+      </div>
+      <div class="filter-actions">
+        <button class="filter-btn apply" id="applyFilters">
+          ✓ 应用筛选
+        </button>
+        <button class="filter-btn reset" id="resetFilters">
+          ↺ 重置
+        </button>
+      </div>
+    </div>
+
+    <!-- 摘要卡片 -->
+    <div class="summary-cards">
+      <div class="summary-card">
+        <div class="value">{{statistics.totalModifications}}</div>
+        <div class="label">总修改记录数</div>
+      </div>
+      <div class="summary-card benign">
+        <div class="value">{{statistics.overallIntentDistribution.percentageByIntent.BENIGN_ADDITION}}%</div>
+        <div class="label">善意补充</div>
+      </div>
+      <div class="summary-card neutral">
+        <div class="value">{{statistics.overallIntentDistribution.percentageByIntent.NEUTRAL_CORRECTION}}%</div>
+        <div class="label">中性修正</div>
+      </div>
+      <div class="summary-card suspicious">
+        <div class="value">{{statistics.overallIntentDistribution.percentageByIntent.SUSPICIOUS_CONCEALMENT}}%</div>
+        <div class="label">可疑掩盖</div>
+      </div>
+    </div>
+
+    <!-- 图表区域 -->
+    <div class="charts-grid">
+      <!-- 意图分布饼图 -->
+      <div class="chart-container">
+        <div class="chart-title">📊 修改意图整体分布</div>
+        <div class="chart-wrapper" id="intentPieChart"></div>
+      </div>
+
+      <!-- 科室可疑比例柱状图 -->
+      <div class="chart-container">
+        <div class="chart-title">🏥 各科室可疑修改比例对比</div>
+        <div class="chart-wrapper" id="departmentBarChart"></div>
+      </div>
+
+      <!-- 时间趋势图 -->
+      <div class="chart-container full-width">
+        <div class="chart-title">📈 修改次数与可疑比例时间趋势</div>
+        <div class="chart-wrapper tall" id="temporalChart"></div>
+      </div>
+    </div>
+
+    <!-- 可疑医生排名表格 -->
+    <div class="table-container">
+      <div class="chart-title">🔍 可疑指数最高的医生排名</div>
+      {{#if statistics.doctorMatrices.length}}
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>排名</th>
+            <th>医生工号</th>
+            <th>医生姓名</th>
+            <th>科室</th>
+            <th>总修改数</th>
+            <th>善意补充</th>
+            <th>中性修正</th>
+            <th>可疑掩盖</th>
+            <th>不明确</th>
+            <th>可疑指数</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{#each statistics.doctorMatrices}}
+          <tr data-department="{{departmentCode}}">
+            <td class="rank">#{{add @index 1}}</td>
+            <td>{{doctorId}}</td>
+            <td>{{doctorName}}</td>
+            <td>{{departmentName}}</td>
+            <td>{{total}}</td>
+            <td>
+              <span class="badge benign">{{byIntent.BENIGN_ADDITION}}</span>
+              <div class="progress-bar">
+                <div class="fill benign" style="width: {{percentageByIntent.BENIGN_ADDITION}}%"></div>
+              </div>
+            </td>
+            <td>
+              <span class="badge neutral">{{byIntent.NEUTRAL_CORRECTION}}</span>
+              <div class="progress-bar">
+                <div class="fill neutral" style="width: {{percentageByIntent.NEUTRAL_CORRECTION}}%"></div>
+              </div>
+            </td>
+            <td>
+              <span class="badge suspicious">{{byIntent.SUSPICIOUS_CONCEALMENT}}</span>
+              <div class="progress-bar">
+                <div class="fill suspicious" style="width: {{percentageByIntent.SUSPICIOUS_CONCEALMENT}}%"></div>
+              </div>
+            </td>
+            <td>
+              <span class="badge neutral">{{byIntent.UNCLEAR}}</span>
+              <div class="progress-bar">
+                <div class="fill neutral" style="width: {{percentageByIntent.UNCLEAR}}%"></div>
+              </div>
+            </td>
+            <td class="score">{{suspiciousScore}}</td>
+          </tr>
+          {{/each}}
+        </tbody>
+      </table>
+      {{else}}
+      <div class="no-data">暂无医生数据</div>
+      {{/if}}
+    </div>
+
+    <!-- 科室分布表格 -->
+    <div class="table-container">
+      <div class="chart-title">🏢 科室分布统计</div>
+      {{#if statistics.departmentDistributions.length}}
+      <table class="data-table dept-table">
+        <thead>
+          <tr>
+            <th>科室编码</th>
+            <th>科室名称</th>
+            <th>总修改数</th>
+            <th>善意补充</th>
+            <th>中性修正</th>
+            <th>可疑掩盖</th>
+            <th>不明确</th>
+            <th>可疑指数</th>
+            <th>趋势</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{#each statistics.departmentDistributions}}
+          <tr data-department="{{departmentCode}}">
+            <td>{{departmentCode}}</td>
+            <td>{{departmentName}}</td>
+            <td>{{total}}</td>
+            <td>
+              <span class="badge benign">{{byIntent.BENIGN_ADDITION}}</span>
+              <small>({{roundPercentage percentageByIntent.BENIGN_ADDITION}}%)</small>
+            </td>
+            <td>
+              <span class="badge neutral">{{byIntent.NEUTRAL_CORRECTION}}</span>
+              <small>({{roundPercentage percentageByIntent.NEUTRAL_CORRECTION}}%)</small>
+            </td>
+            <td>
+              <span class="badge suspicious">{{byIntent.SUSPICIOUS_CONCEALMENT}}</span>
+              <small>({{roundPercentage percentageByIntent.SUSPICIOUS_CONCEALMENT}}%)</small>
+            </td>
+            <td>
+              <span class="badge neutral">{{byIntent.UNCLEAR}}</span>
+              <small>({{roundPercentage percentageByIntent.UNCLEAR}}%)</small>
+            </td>
+            <td class="score">{{suspiciousScore}}</td>
+            <td>
+              {{#if (gt suspiciousScore 5)}}
+              <span class="trend up">⚠️ 偏高</span>
+              {{else if (gt suspiciousScore 2)}}
+              <span class="trend stable">→ 正常</span>
+              {{else}}
+              <span class="trend down">✓ 良好</span>
+              {{/if}}
+            </td>
+          </tr>
+          {{/each}}
+        </tbody>
+      </table>
+      {{else}}
+      <div class="no-data">暂无科室数据</div>
+      {{/if}}
+    </div>
+
+    <!-- 页脚 -->
+    <div class="footer">
+      <p>病历修改意图智能分类器 | EMR Modification Intent Classifier</p>
+      <p>本报告仅供内部质控参考使用</p>
+      <p style="margin-top: 8px; color: #e65100; font-weight: 500;">⚠️ 数据脱敏声明：本报告中所有患者信息已替换为脱敏编号（如 P001、P002），医生姓名已替换为代号（如 医生A、医生B），原始敏感信息均已隐藏，仅供统计分析使用。</p>
+    </div>
+  </div>
+
+  <!-- ECharts 库（内联版本） -->
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+
+  <script>
+    // 注册 Handlebars 辅助函数
+    function add(a, b) { return a + b + 1; }
+    function roundPercentage(val) { return (val || 0).toFixed(1); }
+    function gt(a, b) { return a > b; }
+
+    // 准备图表数据
+    const statistics = {{{json statistics}}};
+    const temporalDataPoints = statistics.temporalPattern.dataPoints || [];
+
+    // 意图分布饼图数据
+    const intentPieData = [
+      { value: statistics.overallIntentDistribution.byIntent.BENIGN_ADDITION || 0, name: '善意补充' },
+      { value: statistics.overallIntentDistribution.byIntent.NEUTRAL_CORRECTION || 0, name: '中性修正' },
+      { value: statistics.overallIntentDistribution.byIntent.SUSPICIOUS_CONCEALMENT || 0, name: '可疑掩盖' },
+      { value: statistics.overallIntentDistribution.byIntent.UNCLEAR || 0, name: '不明确' }
+    ];
+
+    // 科室柱状图数据
+    const departmentBarData = statistics.departmentDistributions.map(dept => ({
+      name: dept.departmentName,
+      value: dept.suspiciousScore,
+      detail: dept
+    }));
+
+    // 计算日期范围
+    function getDateRange(days) {
+      const now = new Date();
+      const start = new Date(now);
+      start.setDate(start.getDate() - days);
+      return { start, end: now };
+    }
+
+    function formatDate(dateStr) {
+      const date = new Date(dateStr);
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    }
+
+    // 渲染意图分布饼图
+    function renderIntentPieChart(filteredData) {
+      const chart = echarts.init(document.getElementById('intentPieChart'));
+      const pieData = filteredData ? filteredData.intentPieData : intentPieData;
+
+      const option = {
+        tooltip: {
+          trigger: 'item',
+          formatter: '{b}: {c} ({d}%)',
+          backgroundColor: 'rgba(0, 0, 0, 0.85)',
+          borderRadius: 8,
+          padding: [12, 16],
+          textStyle: { color: '#fff', fontSize: 13 },
+          extraCssText: 'box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);'
+        },
+        legend: {
+          orient: 'vertical',
+          left: 'left',
+          top: 'center',
+          textStyle: { color: '#333', fontSize: 13 },
+          itemWidth: 14,
+          itemHeight: 14,
+          itemGap: 12
+        },
+        color: ['#4caf50', '#ff9800', '#f44336', '#9e9e9e'],
+        series: [{
+          type: 'pie',
+          radius: ['40%', '70%'],
+          center: ['60%', '50%'],
+          avoidLabelOverlap: false,
+          itemStyle: {
+            borderRadius: 8,
+            borderColor: '#fff',
+            borderWidth: 2,
+            shadowBlur: 10,
+            shadowColor: 'rgba(0, 0, 0, 0.2)'
+          },
+          label: {
+            show: true,
+            formatter: '{b}\n{d}%',
+            color: '#333',
+            fontSize: 12
+          },
+          emphasis: {
+            itemStyle: {
+              shadowBlur: 20,
+              shadowColor: 'rgba(0, 0, 0, 0.4)'
+            },
+            label: {
+              show: true,
+              fontSize: 14,
+              fontWeight: 'bold'
+            }
+          },
+          data: pieData
+        }]
+      };
+      chart.setOption(option);
+      window.addEventListener('resize', () => chart.resize());
+      return chart;
+    }
+
+    // 渲染科室柱状图
+    function renderDepartmentBarChart(filteredData) {
+      const chart = echarts.init(document.getElementById('departmentBarChart'));
+      const barData = filteredData ? filteredData.departmentBarData : departmentBarData;
+
+      const option = {
+        tooltip: {
+          trigger: 'axis',
+          axisPointer: { type: 'shadow' },
+          backgroundColor: 'rgba(0, 0, 0, 0.85)',
+          borderRadius: 8,
+          padding: [12, 16],
+          textStyle: { color: '#fff', fontSize: 13 },
+          extraCssText: 'box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);',
+          formatter: function(params) {
+            const data = params[0];
+            const detail = data.data.detail;
+            const scoreLevel = data.value > 5 ? '🔴 高风险' : data.value > 2 ? '🟡 中风险' : '🟢 低风险';
+            return `<strong>${data.name}</strong><br/>
+                    ${scoreLevel}<br/>
+                    可疑指数: <strong>${data.value}</strong><br/>
+                    总修改数: ${detail.total}<br/>
+                    善意补充: ${detail.byIntent.BENIGN_ADDITION || 0}<br/>
+                    中性修正: ${detail.byIntent.NEUTRAL_CORRECTION || 0}<br/>
+                    可疑掩盖: ${detail.byIntent.SUSPICIOUS_CONCEALMENT || 0}`;
+          }
+        },
+        grid: {
+          left: '3%',
+          right: '4%',
+          bottom: '3%',
+          top: '3%',
+          containLabel: true
+        },
+        xAxis: {
+          type: 'category',
+          data: barData.map(d => d.name),
+          axisLabel: {
+            rotate: 30,
+            fontSize: 11,
+            color: '#666'
+          },
+          axisLine: { lineStyle: { color: '#ddd' } },
+          axisTick: { show: false }
+        },
+        yAxis: {
+          type: 'value',
+          name: '可疑指数',
+          nameTextStyle: { fontSize: 12, color: '#666' },
+          axisLine: { show: false },
+          axisTick: { show: false },
+          splitLine: { lineStyle: { color: '#eee' } }
+        },
+        series: [{
+          type: 'bar',
+          data: barData.map(d => ({
+            value: d.value,
+            itemStyle: {
+              color: d.value > 5 ? new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                { offset: 0, color: '#f44336' },
+                { offset: 1, color: '#c62828' }
+              ]) : d.value > 2 ? new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                { offset: 0, color: '#ff9800' },
+                { offset: 1, color: '#e65100' }
+              ]) : new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                { offset: 0, color: '#4caf50' },
+                { offset: 1, color: '#2e7d32' }
+              ]),
+              borderRadius: [4, 4, 0, 0]
+            }
+          })),
+          barWidth: '50%',
+          label: {
+            show: true,
+            position: 'top',
+            fontSize: 11,
+            color: '#666',
+            formatter: '{c}'
+          },
+          emphasis: {
+            itemStyle: {
+              shadowBlur: 10,
+              shadowColor: 'rgba(0, 0, 0, 0.3)'
+            }
+          }
+        }]
+      };
+      chart.setOption(option);
+      window.addEventListener('resize', () => chart.resize());
+      return chart;
+    }
+
+    // 渲染时间趋势图
+    function renderTemporalChart(filteredData) {
+      const chart = echarts.init(document.getElementById('temporalChart'));
+      const tempData = filteredData ? filteredData.temporalDataPoints : temporalDataPoints;
+
+      const dates = tempData.map(p => p.date);
+      const totalData = tempData.map(p => p.total);
+      const suspiciousRatioData = tempData.map(p => (p.suspiciousRatio * 100).toFixed(1));
+
+      const option = {
+        tooltip: {
+          trigger: 'axis',
+          axisPointer: { type: 'cross' },
+          backgroundColor: 'rgba(0, 0, 0, 0.85)',
+          borderRadius: 8,
+          padding: [12, 16],
+          textStyle: { color: '#fff', fontSize: 13 },
+          extraCssText: 'box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);',
+          formatter: function(params) {
+            const date = params[0].axisValue;
+            let result = `<strong>${date}</strong><br/>`;
+            params.forEach(p => {
+              const color = p.seriesName === '修改次数' ? '#1a73e8' : '#f44336';
+              result += `<span style="color:${color}">●</span> ${p.seriesName}: <strong>${p.value}</strong><br/>`;
+            });
+            return result;
+          }
+        },
+        legend: {
+          data: ['修改次数', '可疑比例'],
+          top: 0,
+          textStyle: { color: '#666', fontSize: 12 },
+          itemWidth: 20,
+          itemHeight: 8
+        },
+        grid: {
+          left: '3%',
+          right: '4%',
+          bottom: '3%',
+          top: '50px',
+          containLabel: true
+        },
+        xAxis: {
+          type: 'category',
+          data: dates,
+          boundaryGap: false,
+          axisLabel: {
+            rotate: 45,
+            fontSize: 10,
+            color: '#666'
+          },
+          axisLine: { lineStyle: { color: '#ddd' } },
+          axisTick: { show: false }
+        },
+        yAxis: [
+          {
+            type: 'value',
+            name: '修改次数',
+            min: 0,
+            position: 'left',
+            axisLine: { show: false },
+            axisTick: { show: false },
+            splitLine: { lineStyle: { color: '#eee' } },
+            nameTextStyle: { color: '#666', fontSize: 11 }
+          },
+          {
+            type: 'value',
+            name: '可疑比例(%)',
+            min: 0,
+            max: 100,
+            position: 'right',
+            axisLine: { show: false },
+            axisTick: { show: false },
+            splitLine: { show: false },
+            nameTextStyle: { color: '#666', fontSize: 11 }
+          }
+        ],
+        series: [
+          {
+            name: '修改次数',
+            type: 'line',
+            data: totalData,
+            smooth: 0.4,
+            lineStyle: { width: 3, color: '#1a73e8' },
+            areaStyle: {
+              color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                { offset: 0, color: 'rgba(26, 115, 232, 0.4)' },
+                { offset: 1, color: 'rgba(26, 115, 232, 0.05)' }
+              ])
+            },
+            itemStyle: { color: '#1a73e8' },
+            symbol: 'circle',
+            symbolSize: 6,
+            emphasis: { scale: true, itemStyle: { shadowBlur: 10, shadowColor: 'rgba(26, 115, 232, 0.5)' } }
+          },
+          {
+            name: '可疑比例',
+            type: 'line',
+            yAxisIndex: 1,
+            data: suspiciousRatioData,
+            smooth: 0.4,
+            lineStyle: { width: 3, color: '#f44336' },
+            itemStyle: { color: '#f44336' },
+            symbol: 'diamond',
+            symbolSize: 6,
+            emphasis: { scale: true, itemStyle: { shadowBlur: 10, shadowColor: 'rgba(244, 67, 54, 0.5)' } }
+          }
+        ],
+        dataZoom: [{
+          type: 'inside',
+          start: 0,
+          end: 100
+        }]
+      };
+      chart.setOption(option);
+      window.addEventListener('resize', () => chart.resize());
+      return chart;
+    }
+
+    // 筛选功能实现
+    let intentPieChart, departmentBarChart, temporalChart;
+
+    function applyFilters() {
+      const selectedDept = document.getElementById('departmentFilter').value;
+      const selectedTimeRange = document.getElementById('timeRangeFilter').value;
+      const selectedIntent = document.getElementById('intentFilter').value;
+
+      // 筛选医生表格行
+      const doctorRows = document.querySelectorAll('.data-table tbody tr[data-department]');
+      doctorRows.forEach(row => {
+        const deptMatch = !selectedDept || row.dataset.department === selectedDept;
+        row.style.display = deptMatch ? '' : 'none';
+      });
+
+      // 筛选科室表格行
+      const deptRows = document.querySelectorAll('.dept-table tbody tr');
+      deptRows.forEach(row => {
+        const deptMatch = !selectedDept || row.dataset.department === selectedDept;
+        row.style.display = deptMatch ? '' : 'none';
+      });
+
+      // 根据时间范围重新计算图表数据（如果实现了时间筛选）
+      console.log(`筛选条件 - 科室: ${selectedDept || '全部'}, 时间: ${selectedTimeRange || '全部'}, 意图: ${selectedIntent || '全部'}`);
+    }
+
+    function resetFilters() {
+      document.getElementById('departmentFilter').value = '';
+      document.getElementById('timeRangeFilter').value = '';
+      document.getElementById('intentFilter').value = '';
+
+      // 重置所有行显示
+      document.querySelectorAll('.data-table tbody tr').forEach(row => {
+        row.style.display = '';
+      });
+      document.querySelectorAll('.dept-table tbody tr').forEach(row => {
+        row.style.display = '';
+      });
+    }
+
+    // 页面加载完成后渲染图表
+    document.addEventListener('DOMContentLoaded', function() {
+      intentPieChart = renderIntentPieChart();
+      departmentBarChart = renderDepartmentBarChart();
+      temporalChart = renderTemporalChart();
+
+      // 绑定筛选器事件
+      document.getElementById('applyFilters').addEventListener('click', applyFilters);
+      document.getElementById('resetFilters').addEventListener('click', resetFilters);
+
+      // 支持回车键应用筛选
+      document.querySelectorAll('.filters select').forEach(select => {
+        select.addEventListener('keypress', function(e) {
+          if (e.key === 'Enter') applyFilters();
+        });
+      });
+    });
+  </script>
+</body>
+</html>
